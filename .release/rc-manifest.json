@@ -1,24 +1,15 @@
 {
-  "version": "1.0.6",
-  "rc": 2,
-  "branch": "rc/1.0.6-rc.2",
-  "baseMaster": "195fd1b735fffb37522dbdd2bb271fa4511a2e62",
+  "version": "1.0.14",
+  "rc": 1,
+  "branch": "rc/1.0.14-rc.1",
+  "baseMaster": "7561e14ede68349b867bfc6af011901c4be18291",
+  "baseTag": "v1.0.13",
   "tasks": [
-    46
+    1761
   ],
+  "taskRepository": "ControleOnline/app-community",
   "frozen": true,
-  "contentCommit": "6a8773567301238ed8effdd4871843eb91fd0f5a",
   "repositories": {
-    "ControleOnline/api-platform-orders": "6a8773567301238ed8effdd4871843eb91fd0f5a"
-  },
-  "baselinePackage": {
-    "version": "1.0.5",
-    "commit": "adf023f697e3f64782fa36c3855655364f74847a"
-  },
-  "validation": {
-    "local": "Patch hashes identical to validated local 36 tests/236 assertions; PHP syntax checked.",
-    "reconciliation": "Historical module staging has outdated mark-as-paid logic. Retain published 1.0.5 behavior, POS fixes and removal of legacy SSH module deploys; record staging ancestry without introducing payment changes.",
-    "scope": "Only cumulative order access service and regression cases differ from published 1.0.5, plus this release manifest.",
-    "next": "Stable package publication and api-community#290 dev/staging; human review pending."
+    "ControleOnline/api-platform-orders": "7561e14ede68349b867bfc6af011901c4be18291"
   }
 }

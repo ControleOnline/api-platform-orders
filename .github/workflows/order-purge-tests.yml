@@ -1,0 +1,54 @@
+# The purge deletes data: its SQL (dry-run, delete, restore) is tested against a real MySQL.
+name: Order purge tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["task-*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  mysql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        image: ["mysql:8.0", "mysql:5.7"]
+    services:
+      database:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: test
+          MYSQL_DATABASE: purge_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ptest" --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      ORDERS_PURGE_TEST_HOST: 127.0.0.1
+      ORDERS_PURGE_TEST_USER: root
+      ORDERS_PURGE_TEST_PASSWORD: test
+      ORDERS_PURGE_TEST_DATABASE: purge_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: pdo_mysql
+          coverage: none
+          tools: composer:v2
+      - name: Check PHP syntax
+        run: php -l src/Service/OrderPurgeService.php && php -l src/Command/OrderPurgeCommand.php
+      # Only what the service needs: the module itself is installed and tested inside api-community.
+      - name: Install test dependencies
+        working-directory: ${{ runner.temp }}
+        run: |
+          echo '{"autoload":{"psr-4":{"ControleOnline\\":"'"$GITHUB_WORKSPACE"'/src/"}}}' > composer.json
+          composer require --no-interaction --no-progress doctrine/orm:^3.2 phpunit/phpunit:^12.1
+      - name: Run tests
+        run: |
+          for test in OrderPurgeServiceTest OrderPurgeDatabaseTest; do
+            "$RUNNER_TEMP/vendor/bin/phpunit" --no-configuration --do-not-cache-result --fail-on-skipped --bootstrap "$RUNNER_TEMP/vendor/autoload.php" "tests/Service/$test.php"
+          done

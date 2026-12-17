@@ -31,6 +31,7 @@ class OrderSecurityExtension implements QueryCollectionExtensionInterface, Query
         array $context = []
     ): void {
         $this->applySecurityFilter($queryBuilder, $resourceClass);
+        $this->hideAnonymousCarts($queryBuilder, $resourceClass, $context);
     }
 
     public function applyToItem(
@@ -56,5 +57,26 @@ class OrderSecurityExtension implements QueryCollectionExtensionInterface, Query
             'api_platform',
             $queryBuilder->getRootAliases()[0] ?? null
         );
+    }
+
+    /**
+     * The shop creates one cart per anonymous visitor. They are not sales, so lists and the summaries built from
+     * them leave them out, unless one is asked for by its external code (api-platform-orders#61). A cart that got a
+     * client or became an order is listed as usual.
+     */
+    private function hideAnonymousCarts(QueryBuilder $queryBuilder, string $resourceClass, array $context): void
+    {
+        if ($resourceClass !== Order::class || !empty($context['filters']['externalCode'])) {
+            return;
+        }
+
+        $alias = $queryBuilder->getRootAliases()[0] ?? 'o';
+        $queryBuilder
+            ->andWhere(sprintf(
+                '(%1$s.orderType <> :anonymousCartType OR %1$s.client IS NOT NULL OR %1$s.externalCode IS NULL OR %1$s.externalCode NOT LIKE :anonymousCartCode)',
+                $alias,
+            ))
+            ->setParameter('anonymousCartType', Order::ORDER_TYPE_CART)
+            ->setParameter('anonymousCartCode', OrderService::ANONYMOUS_CART_EXTERNAL_CODE_PREFIX . '%');
     }
 }

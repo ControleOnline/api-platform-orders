@@ -1,15 +1,18 @@
 {
-  "version": "1.0.14",
+  "version": "1.0.15",
   "rc": 1,
-  "branch": "rc/1.0.14-rc.1",
-  "baseMaster": "7561e14ede68349b867bfc6af011901c4be18291",
-  "baseTag": "v1.0.13",
+  "branch": "rc/1.0.15-rc.1",
+  "baseMaster": "0a20121083f64ebc6fef0fb521110e11a37eff01",
+  "baseTag": "v1.0.14",
   "tasks": [
-    1761
+    61
   ],
-  "taskRepository": "ControleOnline/app-community",
+  "taskRepository": "ControleOnline/api-platform-orders",
   "frozen": true,
   "repositories": {
-    "ControleOnline/api-platform-orders": "7561e14ede68349b867bfc6af011901c4be18291"
+    "ControleOnline/api-platform-orders": "ea46c1547602a0c3d194ad62ad21cda07fe5eff4"
+  },
+  "validation": {
+    "rc1": "orders:purge-non-marketplace (#61). 13 testes novos passam, em MySQL 8.0 e 5.7."
   }
 }

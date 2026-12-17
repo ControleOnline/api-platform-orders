@@ -1,18 +1,18 @@
 {
-  "version": "1.0.15",
+  "version": "1.0.16",
   "rc": 1,
-  "branch": "rc/1.0.15-rc.1",
-  "baseMaster": "0a20121083f64ebc6fef0fb521110e11a37eff01",
-  "baseTag": "v1.0.14",
+  "branch": "rc/1.0.16-rc.1",
+  "baseMaster": "d56f6ef3bd646ef951a74980b88144f342c22810",
+  "baseTag": "v1.0.15",
   "tasks": [
     61
   ],
   "taskRepository": "ControleOnline/api-platform-orders",
   "frozen": true,
   "repositories": {
-    "ControleOnline/api-platform-orders": "ea46c1547602a0c3d194ad62ad21cda07fe5eff4"
+    "ControleOnline/api-platform-orders": "76207e232a97b61232a4d6660cf99f3c590d3106"
   },
   "validation": {
-    "rc1": "orders:purge-non-marketplace (#61). 13 testes novos passam, em MySQL 8.0 e 5.7."
+    "rc1": "Carrinhos anônimos fora das listas e contagens de pedidos."
   }
 }

@@ -134,7 +134,9 @@ class OrderProduct
 
     #[ORM\ManyToOne(targetEntity: Inventory::class)]
     #[ORM\JoinColumn(name: 'out_inventory_id', referencedColumnName: 'id', nullable: true)]
-    #[Groups(['order_product:write', 'order_product:read'])]
+    // Warehouse of the item, read by the conference display to apply the
+    // warehouse x display x integration matrix (api-platform-queue#24).
+    #[Groups(['order_product:write', 'order_product:read', 'order:read', 'orders-queue:read', 'order_conference:read'])]
     private $outInventory;
 
     #[ORM\ManyToOne(targetEntity: Product::class)]

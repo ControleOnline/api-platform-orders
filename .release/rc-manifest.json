@@ -1,18 +1,20 @@
 {
-  "version": "1.0.17",
+  "version": "1.0.18",
   "rc": 1,
-  "branch": "rc/1.0.17-rc.1",
-  "baseMaster": "34e35a1d977b2a7e2061d00a21f4a50c548ede1c",
-  "baseTag": "v1.0.16",
+  "branch": "rc/1.0.18-rc.1",
+  "baseMaster": "1fba90cd4850153e130cc95813a2834cb72a518a",
+  "baseStaging": "c66c3dc399e1cbaf5c0600f3b8a1f714fb6c2503",
+  "baseTag": "v1.0.17",
   "tasks": [
-    71
+    75
   ],
   "taskRepository": "ControleOnline/api-platform-orders",
   "frozen": true,
   "repositories": {
-    "ControleOnline/api-platform-orders": "268f4504791111a721cfb266284679823727f1cc"
+    "ControleOnline/api-platform-orders": "56c296648381575a008bb8c2b146d0fcf03ea801"
   },
+  "preserves": "rc/1.0.17-rc.1 (produção v1.0.17)",
   "validation": {
-    "rc1": "Conferencia expoe deposito do item outInventory (#71, queue#24). PR #72 mergeado em dev, mysql 5.7/8.0 verdes."
+    "rc1": "Sobre o staging (rc/1.0.17-rc.1, igual à produção v1.0.17) + cherry-pick -x da task-75 (api-platform-products#75, PR api-platform-orders#75): o carrinho de venda segue as regras de estoque da loja/empresa/produto (ProductShowcaseCatalogService::assertOrderStock, exige controleonline/products 1.0.18-rc.2)."
   }
 }

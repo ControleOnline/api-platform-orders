@@ -1,18 +1,20 @@
 {
-  "version": "1.0.17",
-  "rc": 1,
-  "branch": "rc/1.0.17-rc.1",
-  "baseMaster": "34e35a1d977b2a7e2061d00a21f4a50c548ede1c",
-  "baseTag": "v1.0.16",
+  "version": "1.0.18",
+  "rc": 2,
+  "branch": "rc/1.0.18-rc.2",
+  "baseMaster": "1fba90cd4850153e130cc95813a2834cb72a518a",
+  "baseStaging": "c849e6e1aa753983de37cf374dc44bed974c1d87",
+  "baseTag": "v1.0.17",
   "tasks": [
-    71
+    77
   ],
   "taskRepository": "ControleOnline/api-platform-orders",
   "frozen": true,
   "repositories": {
-    "ControleOnline/api-platform-orders": "268f4504791111a721cfb266284679823727f1cc"
+    "ControleOnline/api-platform-orders": "86bb6e28c49bb620ef95310c3185d0ba3d9ad55f"
   },
+  "preserves": "rc/1.0.18-rc.1 (staging; #75, já em produção pelo pin 1.0.18-rc.1)",
   "validation": {
-    "rc1": "Conferencia expoe deposito do item outInventory (#71, queue#24). PR #72 mergeado em dev, mysql 5.7/8.0 verdes."
+    "rc2": "Sobre o staging (rc/1.0.18-rc.1 preservada) + cherry-pick -x apenas da task-77 (PR #78): GET /order_products aplica inInventory/outInventory/inventory/exists/product/orderType/status.realStatus/orderDate e order[id] (histórico de movimentações do Jagunços). OrderProductCollectionControllerTest 5/5."
   }
 }

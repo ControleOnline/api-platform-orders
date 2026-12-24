@@ -106,9 +106,8 @@ class OrderProductService
             $quantity = (float) ($item['quantity'] ?? 0);
             $comment = $this->normalizeOrderProductComment($item['comment'] ?? null);
             $productShowcaseItem = $this->productShowcaseCatalogService->resolveShowcaseForOrder($order, $product, $item);
-            if ($productShowcaseItem instanceof ProductShowcaseItem) {
-                $this->productShowcaseCatalogService->assertShowcaseItemStock($productShowcaseItem, $quantity);
-            }
+            // Stock rules of the store/company/product (api-platform-products#75); legacy showcase check otherwise.
+            $this->productShowcaseCatalogService->assertOrderStock($order, $product, $quantity, $productShowcaseItem, $item);
 
             $price = $productShowcaseItem instanceof ProductShowcaseItem
                 ? $productShowcaseItem->getPrice()

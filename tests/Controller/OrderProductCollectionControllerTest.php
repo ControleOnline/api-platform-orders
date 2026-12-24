@@ -192,11 +192,84 @@ class OrderProductCollectionControllerTest extends TestCase
         self::assertSame(['orderProduct.order = :orderProductOrder'], $itemsFilters);
     }
 
+
+    public function testAppliesInventoryFiltersAndDescendingOrder(): void
+    {
+        $countFilters = [];
+        $itemsFilters = [];
+        $itemsOrder = [];
+
+        $countQueryBuilder = $this->createQueryBuilderMock(countResult: 36, andWhereCalls: $countFilters);
+        $itemsQueryBuilder = $this->createQueryBuilderMock(result: [], andWhereCalls: $itemsFilters, orderByCalls: $itemsOrder);
+
+        $manager = $this->createMock(EntityManagerInterface::class);
+        $manager
+            ->method('createQueryBuilder')
+            ->willReturnOnConsecutiveCalls($countQueryBuilder, $itemsQueryBuilder);
+        $manager->expects(self::never())->method('getReference');
+
+        $capturedTotal = null;
+        $hydratorService = $this->createStub(HydratorService::class);
+        $hydratorService
+            ->method('collectionData')
+            ->willReturnCallback(function (...$arguments) use (&$capturedTotal) {
+                $capturedTotal = $arguments[4];
+
+                return ['member' => [], 'totalItems' => $arguments[4]];
+            });
+
+        $controller = new OrderProductCollectionController($manager, $hydratorService, $this->createOrderProductServiceStub());
+        $response = $controller->__invoke(
+            Request::create('/order_products', 'GET', [
+                'inventory' => '/inventories/20',
+                'outInventory' => ['/inventories/20', '18'],
+                'exists' => ['inInventory' => 'false'],
+                'order' => ['id' => 'DESC'],
+            ]),
+        );
+
+        self::assertSame(200, $response->getStatusCode());
+        $expected = [
+            'IDENTITY(orderProduct.outInventory) IN (:orderProductOutInventory)',
+            '(IDENTITY(orderProduct.inInventory) IN (:orderProductInventory) OR IDENTITY(orderProduct.outInventory) IN (:orderProductInventory))',
+            'orderProduct.inInventory IS NULL',
+        ];
+        self::assertSame($expected, $countFilters);
+        self::assertSame($expected, $itemsFilters);
+        self::assertSame([['orderProduct.id', 'DESC']], $itemsOrder);
+        self::assertSame(36, $capturedTotal);
+    }
+
+    public function testInventoryFilterOnlyDoesNotFilterByOrder(): void
+    {
+        $countFilters = [];
+        $itemsOrder = [];
+
+        $countQueryBuilder = $this->createQueryBuilderMock(countResult: 0, andWhereCalls: $countFilters);
+        $itemsQueryBuilder = $this->createQueryBuilderMock(result: [], orderByCalls: $itemsOrder);
+
+        $manager = $this->createMock(EntityManagerInterface::class);
+        $manager
+            ->method('createQueryBuilder')
+            ->willReturnOnConsecutiveCalls($countQueryBuilder, $itemsQueryBuilder);
+        $manager->expects(self::never())->method('getReference');
+
+        $hydratorService = $this->createStub(HydratorService::class);
+        $hydratorService->method('collectionData')->willReturn(['member' => [], 'totalItems' => 0]);
+
+        $controller = new OrderProductCollectionController($manager, $hydratorService, $this->createOrderProductServiceStub());
+        $controller->__invoke(Request::create('/order_products', 'GET', ['inInventory' => '/inventories/18']));
+
+        self::assertSame(['IDENTITY(orderProduct.inInventory) IN (:orderProductInInventory)'], $countFilters);
+        self::assertSame([['orderProduct.id', 'ASC']], $itemsOrder);
+    }
+
     private function createQueryBuilderMock(
         array $result = [],
         int $countResult = 0,
         array &$andWhereCalls = [],
         array &$paginationCalls = [],
+        array &$orderByCalls = [],
     ): QueryBuilder {
         $query = $this->createStub(Query::class);
         $query
@@ -218,7 +291,13 @@ class OrderProductCollectionControllerTest extends TestCase
                 return $queryBuilder;
             });
         $queryBuilder->method('setParameter')->willReturnSelf();
-        $queryBuilder->method('addOrderBy')->willReturnSelf();
+        $queryBuilder
+            ->method('addOrderBy')
+            ->willReturnCallback(function (string $sort, ?string $order = null) use (&$orderByCalls, $queryBuilder): QueryBuilder {
+                $orderByCalls[] = [$sort, $order];
+
+                return $queryBuilder;
+            });
         $queryBuilder
             ->method('setMaxResults')
             ->willReturnCallback(function (int $maxResults) use (&$paginationCalls, $queryBuilder): QueryBuilder {

@@ -1,4 +1,5 @@
 # The purge deletes data: its SQL (dry-run, delete, restore) is tested against a real MySQL.
+# The unit job runs module tests that need no database (#82).
 name: Order purge tests
 
 on:
@@ -51,4 +52,32 @@ jobs:
         run: |
           for test in OrderPurgeServiceTest OrderPurgeDatabaseTest; do
             "$RUNNER_TEMP/vendor/bin/phpunit" --no-configuration --do-not-cache-result --fail-on-skipped --bootstrap "$RUNNER_TEMP/vendor/autoload.php" "tests/Service/$test.php"
+          done
+
+  # Unit tests whose doubles need sibling module classes (no database). api-community also runs them,
+  # but only after a successful dev deploy, so a module delivery needs its own green run here.
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          coverage: none
+          tools: composer:v2
+      # The sibling modules only provide the classes the tests mock; their own dependencies are not needed.
+      - name: Install test dependencies
+        working-directory: ${{ runner.temp }}
+        run: |
+          echo '{"autoload":{"psr-4":{"ControleOnline\\":"'"$GITHUB_WORKSPACE"'/src/"}}}' > composer.json
+          composer require --no-interaction --no-progress doctrine/orm:^3.2 phpunit/phpunit:^12.1
+          for module in common queue people integration websocket-server; do
+            composer config --no-interaction "repositories.$module" '{"type":"package","package":{"name":"controleonline/'"$module"'","version":"0.0.0","dist":{"type":"zip","url":"https://github.com/ControleOnline/api-platform-'"$module"'/archive/refs/heads/master.zip"},"autoload":{"psr-4":{"ControleOnline\\":"src/"}}}}'
+          done
+          composer require --no-interaction --no-progress controleonline/common:0.0.0 controleonline/queue:0.0.0 controleonline/people:0.0.0 controleonline/integration:0.0.0 controleonline/websocket-server:0.0.0
+      - name: Run tests
+        run: |
+          for test in Service/OrderNewSalePushDispatchTest; do
+            "$RUNNER_TEMP/vendor/bin/phpunit" --no-configuration --do-not-cache-result --fail-on-skipped --bootstrap "$RUNNER_TEMP/vendor/autoload.php" "tests/$test.php"
           done

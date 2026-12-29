@@ -1,7 +1,7 @@
 {
   "version": "1.0.19",
-  "rc": 1,
-  "branch": "rc/1.0.19-rc.1",
+  "rc": 2,
+  "branch": "rc/1.0.19-rc.2",
   "baseMaster": "6e5076f0c9421c634acd94c4a63e7aba6288a01b",
   "baseTag": "v1.0.18",
   "tasks": [
@@ -17,5 +17,7 @@
       "e3c8fb26f596cfd37a2feaac19bfaf14ace5491b",
       "9e7d800c1200a4badd5c92c2b0aae82502fec0ce"
     ]
-  }
+  },
+  "baseStaging": "53530e5d531dc64329d7f06f70719960d1bb5276",
+  "supersedes": "rc/1.0.19-rc.1"
 }
